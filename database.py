@@ -4,6 +4,6 @@ from sqlalchemy.orm import sessionmaker
 import os
 
 DATABASE_URL = os.environ["DATABASE_URL"]
-engine=create_engine(DATABASE_URL)
+engine=create_engine(DATABASE_URL, pool_pre_ping=True)  # Reconnect if an idle database closed the connection
 SessionLocal=sessionmaker(autocommit=False, autoflush=False,bind=engine)
 Base= declarative_base()
