@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: shortly
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile.render
+    healthCheckPath: /
+    envVars:
+      # Paste both values in the Render dashboard. Never commit them.
+      - key: DATABASE_URL
+        sync: false
+      - key: REDIS_URL
+        sync: false
