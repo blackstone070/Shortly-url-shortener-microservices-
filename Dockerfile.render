@@ -1,0 +1,18 @@
+# One container for hosts whose free plan has no private networking, such as Render.
+# The C++ encoder and the FastAPI app still run as two separate programs.
+FROM python:3.11-slim AS encoder
+RUN apt-get update && apt-get install -y --no-install-recommends g++
+WORKDIR /build
+COPY encoder.cpp crow_all.h asio.hpp ./
+COPY asio ./asio
+RUN g++ -std=c++17 -O2 -I. encoder.cpp -static-libstdc++ -static-libgcc -lpthread -o encoder_server
+
+FROM python:3.11-slim
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY --from=encoder /build/encoder_server .
+COPY main.py models.py database.py start.sh ./
+COPY static ./static
+ENV ENCODER_URL=http://127.0.0.1:18080/encode/
+CMD ["bash", "start.sh"]
