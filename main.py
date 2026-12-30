@@ -18,7 +18,10 @@ app = FastAPI()
 app.mount("/static", StaticFiles(directory="static"), name="static")
 
 # 2. Connect to Redis - supports both Railway (REDIS_URL) and Docker (REDIS_HOST)
-REDIS_URL = os.getenv("REDIS_URL")
+REDIS_URL = os.getenv("REDIS_URL", "").strip()
+if ".upstash.io" in REDIS_URL:
+    # Upstash only accepts encrypted connections, which use rediss://
+    REDIS_URL = REDIS_URL.replace("redis://", "rediss://", 1)
 if REDIS_URL:
     redis_client = redis.Redis.from_url(REDIS_URL, decode_responses=True, socket_connect_timeout=5, socket_timeout=5)
 else:
