@@ -1,177 +1,67 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>URL Short by Devesh</title>
-    <script src="https://cdn.tailwindcss.com"></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Short.ly by Devesh</title>
+<meta name="description" content="Shorten a link and see who opens it: place, source, device and time.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%235fd38a'/%3E%3Cpath d='M8 21h9' stroke='%23000' stroke-width='5'/%3E%3Ccircle cx='23' cy='21' r='2.6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="/static/style.css">
 </head>
-<body class="bg-gray-900 text-white font-sans min-h-screen flex flex-col items-center justify-center p-6">
-    
-    <!-- Main Content Card -->
-    <div class="max-w-md w-full bg-gray-800 rounded-2xl shadow-2xl p-10 border border-gray-700/50 my-auto">
-        <div class="text-center mb-8">
-            <h1 style="font-family: Calibri, Segoe UI, Arial, sans-serif;" class="text-3xl font-bold text-white mb-2">Shorten your URL</h1>
-            <h4 style="font-family: Calibri, Segoe UI, Arial, sans-serif;" class="text-xl text-gray-400 mb-2">Short.ly by Devesh</h4>
-        </div>
+<body>
+<header class="wrap">
+  <a class="brand" href="/">Short.ly</a>
+  <div id="account"></div>
+</header>
 
-        <div class="space-y-4">
-            <input id="longUrl" type="url" placeholder="Enter long URL (https://...)"
-                   class="w-full px-4 py-3 rounded-lg bg-gray-700 border border-gray-600 text-white focus:ring-2 focus:ring-blue-500 outline-none transition-all">
+<main class="wrap">
+  <section id="home">
+    <h1>Shorten a link. See who opens it.</h1>
+    <p class="note bad" id="missing" hidden>That short link does not exist, or its owner deleted it.</p>
+    <form id="make" novalidate>
+      <label for="long" class="hidden">Long link</label>
+      <input id="long" type="text" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Paste a long link" maxlength="4000">
+      <button class="main">Shorten link</button>
+    </form>
+    <p class="note bad" id="makeError" role="alert"></p>
+    <div id="made" role="status" hidden></div>
 
-            <button onclick="shorten()" id="shortenBtn"
-                    class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 rounded-lg transition-colors shadow-lg">
-                Shorten Now
-            </button>
-        </div>
-
-        <div id="resultBox" class="mt-8 p-4 bg-gray-900 rounded-lg border border-blue-900/30 hidden">
-            <p class="text-xs text-blue-400 font-semibold uppercase mb-2">Success! Your link:</p>
-
-            <div class="flex items-center justify-between gap-2">
-                <a id="shortLink" href="#" target="_blank"
-                   class="text-white font-mono break-all underline hover:text-blue-300 flex-1 text-sm"></a>
-
-                <button id="copyBtn" onclick="copyLink()"
-                        class="flex-shrink-0 bg-blue-900 hover:bg-blue-800 text-blue-200 border border-blue-700 text-xs font-semibold px-3 py-1.5 rounded-md transition-colors">
-                    Copy
-                </button>
-            </div>
-
-            <div class="mt-6 pt-4 border-t border-gray-800">
-                <div class="flex justify-between items-center mb-4">
-                    <span class="text-xs text-gray-500 uppercase font-bold tracking-widest">Live Stats</span>
-                    <span id="clickCount" class="bg-blue-900 text-blue-200 px-3 py-1 rounded-full text-xs font-bold">0 Clicks</span>
-                </div>
-
-                <div class="grid grid-cols-2 gap-3 mb-4">
-                    <div class="bg-gray-800/50 p-3 rounded-lg border border-gray-700">
-                        <p class="text-[10px] text-gray-500 uppercase mb-1">Top Device</p>
-                        <p id="topDevice" class="text-xs font-bold text-green-400">---</p>
-                    </div>
-                    <div class="bg-gray-800/50 p-3 rounded-lg border border-gray-700">
-                        <p class="text-[10px] text-gray-500 uppercase mb-1">Top Country</p>
-                        <p id="topCountry" class="text-xs font-bold text-blue-400">---</p>
-                    </div>
-                </div>
-
-                <div>
-                    <p class="text-[10px] text-gray-500 uppercase mb-2 font-bold">Clicks by Region</p>
-                    <ul id="stateList" class="space-y-1 text-xs text-gray-300 max-h-32 overflow-y-auto pr-2">
-                    </ul>
-                </div>
-            </div>
-        </div>
+    <div class="head">
+      <h2>Your links</h2>
+      <p class="note" id="saved"></p>
     </div>
+    <ul id="links"></ul>
+  </section>
 
-    <!-- Footer Component -->
-    <footer class="mt-8 text-center text-sm text-gray-500 tracking-wide">
-        <p>
-            More about Devesh : 
-            <a href="https://www.linkedin.com/in/devesh-joshi-41b52b28a" target="_blank" class="text-blue-400 hover:text-blue-300 hover:underline transition-colors mx-1">LinkedIn</a> / 
-            <a href="https://drive.google.com/file/d/16bOwixiuS-VnUEYIvetg6NYrXwoTyojj/view?usp=sharing">Resume</a> / 
-            <a href="https://www.instagram.com/deveshj070" target="_blank" class="text-blue-400 hover:text-blue-300 hover:underline transition-colors mx-1">Instagram</a> / 
-            <a href="mailto:dnjoshi070@gmail.com" class="text-blue-400 hover:text-blue-300 hover:underline transition-colors mx-1">Email</a> /
-            <a href="https://github.com/blackstone070" class="text-blue-400 hover:text-blue-300 hover:underline transition-colors mx-1">Github</a>
-        </p>
-    </footer>
+  <section id="detail" hidden></section>
+</main>
 
-    <script>
-        let pollInterval = null;
-        let currentShortCode = null;
-async function shorten() {
-            const urlInput = document.getElementById('longUrl').value.trim();
-            if (!urlInput) return alert('Please enter a URL!');
+<footer class="wrap">
+  <span>Made by Devesh Joshi</span>
+  <nav aria-label="Footer">
+    <a href="https://blackstone070.github.io/">Portfolio</a>
+    <a href="https://github.com/blackstone070">GitHub</a>
+    <a href="https://www.linkedin.com/in/devesh-joshi-374478266gavi/">LinkedIn</a>
+    <a href="https://drive.google.com/file/d/16bOwixiuS-VnUEYIvetg6NYrXwoTyojj/view?usp=sharing">Resume</a>
+    <a href="https://www.instagram.com/deveshj070">Instagram</a>
+    <a href="mailto:dnjoshi070@gmail.com">Email</a>
+    <a href="/privacy">Privacy</a>
+  </nav>
+</footer>
 
-            const btn = document.getElementById('shortenBtn');
-            btn.textContent = 'Shortening...';
-            btn.disabled = true;
-
-            try {
-                const response = await fetch('/shorten', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ target_url: urlInput })
-                });
-
-                const data = await response.json();
-
-                if (data && data.short_url) {
-                    document.getElementById('resultBox').classList.remove('hidden');
-                    document.getElementById('shortLink').innerText = data.short_url;
-                    document.getElementById('shortLink').href = data.short_url;
-                    
-                    currentShortCode = data.short_url.split('/').pop();
-
-                    if (pollInterval) clearInterval(pollInterval);
-                    fetchClicks(currentShortCode);
-                    pollInterval = setInterval(() => fetchClicks(currentShortCode), 3000);
-                } else {
-                    alert('Backend service error: Unable to generate link. Please ensure the C++ Encoder microservice is running.');
-                }
-
-            } catch (e) {
-                alert('Network Error: ' + e.message);
-            } finally {
-                btn.textContent = 'Shorten Now';
-                btn.disabled = false;
-            }
-        }
-
-        async function fetchClicks(code) {
-            if (!code) return;
-            try {
-                const res = await fetch(`/stats/${code}`);
-                if (!res.ok) return;
-                const data = await res.json();
-                
-                document.getElementById('clickCount').innerText = `${data.total_clicks || 0} Clicks`;
-
-                const devices = data.analytics?.devices || {};
-                const deviceKeys = Object.keys(devices);
-                const topDevice = deviceKeys.length > 0 
-                    ? deviceKeys.reduce((a, b) => devices[a] > devices[b] ? a : b) 
-                    : "---";
-                document.getElementById('topDevice').innerText = topDevice;
-
-                const countries = data.analytics?.countries || {};
-                const countryKeys = Object.keys(countries);
-                const topCountry = countryKeys.length > 0
-                    ? countryKeys.reduce((a, b) => countries[a] > countries[b] ? a : b)
-                    : "---";
-                document.getElementById('topCountry').innerText = topCountry;
-
-                const stateList = document.getElementById('stateList');
-                stateList.innerHTML = "";
-                const states = data.analytics?.states || {};
-                
-                Object.entries(states)
-                    .sort(([,a], [,b]) => b - a)
-                    .forEach(([state, count]) => {
-                        stateList.innerHTML += `
-                            <li class="flex justify-between py-1 border-b border-gray-800 last:border-0">
-                                <span> ${state}</span>
-                                <span class="font-bold text-blue-400">${count}</span>
-                            </li>`;
-                    });
-
-            } catch (_) {}
-        }
-
-        function copyLink() {
-            const link = document.getElementById('shortLink').innerText;
-            if (!link || link === 'undefined') return;
-            
-            navigator.clipboard.writeText(link).then(() => {
-                const btn = document.getElementById('copyBtn');
-                btn.textContent = 'Copied!';
-                btn.classList.replace('bg-blue-900', 'bg-green-900');
-                setTimeout(() => {
-                    btn.textContent = 'Copy';
-                    btn.classList.replace('bg-green-900', 'bg-blue-900');
-                }, 2000);
-            });
-        }
-    </script>
+<dialog id="login" aria-labelledby="loginTitle">
+  <form id="loginForm">
+    <h2 id="loginTitle"></h2>
+    <p class="note" id="loginNote"></p>
+    <label>Email<input name="email" type="email" autocomplete="email" required maxlength="254"></label>
+    <label>Password<input name="password" type="password" required minlength="8" maxlength="128"></label>
+    <p class="note bad" id="loginError" role="alert"></p>
+    <button class="main" id="loginGo"></button>
+    <button type="button" class="link" id="loginSwap"></button>
+    <button type="button" class="close" id="loginClose" aria-label="Close">×</button>
+  </form>
+</dialog>
+<script src="/static/app.js"></script>
 </body>
 </html>
