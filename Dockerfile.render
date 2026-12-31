@@ -14,5 +14,6 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY --from=encoder /build/encoder_server .
 COPY main.py models.py database.py start.sh ./
 COPY static ./static
+ENV ENCODER_HOST=127.0.0.1
 ENV ENCODER_URL=http://127.0.0.1:18080/encode/
 CMD ["bash", "start.sh"]
