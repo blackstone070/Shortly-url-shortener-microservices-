@@ -2,6 +2,7 @@
 #include <string>
 #include <algorithm>
 #include <iostream>
+#include <cstdlib>
 
 using namespace std;
 
@@ -30,6 +31,9 @@ int main() {
         return toBase62((long long)id);
     });
 
+    // ENCODER_HOST=127.0.0.1 keeps the encoder private when the web app runs in the same container
+    const char* host = std::getenv("ENCODER_HOST");
+
     // Start the server on port 18080
-     app.port(18080).run(); 
+    app.bindaddr(host ? host : "0.0.0.0").port(18080).run();
 }
